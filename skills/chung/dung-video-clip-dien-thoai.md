@@ -1,10 +1,11 @@
 ---
 name: dung-video-clip-dien-thoai
 title: Dựng video từ clip điện thoại
-description: Dùng khi người dùng có clip quay bằng điện thoại (người nói, cận cảnh sản phẩm, mở hộp, quay cửa hàng) và muốn thành video ngắn bán hàng (TikTok, Reels, Shorts, Zalo, Facebook) trong Trình dựng video của Cowork — soi clip, chọn cảnh mạnh nhất cho giây 0, tự cắt lặng / ậm ừ / câu nói lại, phụ đề sáng từng từ, chữ, nhạc theo nhịp, lồng tiếng, tự xem lại, xuất và làm loạt.
+description: Dùng khi người dùng có clip quay bằng điện thoại (người nói, cận cảnh sản phẩm, mở hộp, quay cửa hàng) và muốn thành video ngắn bán hàng (TikTok, Reels, Shorts, Zalo, Facebook) trong Trình dựng video của Cowork — soi clip, chọn cảnh mạnh nhất cho giây 0, dựng tự động theo mẫu ngành (tự cắt lặng / ậm ừ / câu nói lại, phụ đề nhấn từ khoá, zoom, chuyển cảnh, nhạc nền) rồi chỉnh tiếp câu móc, giá, chữ, lồng tiếng, tự xem lại, xuất và làm loạt.
 command: /video
 category: noi-dung
 starters:
+  - Dựng tự động clip tôi quay bán hàng theo mẫu hợp với shop
   - Dựng video 20 giây bán áo thun từ 3 clip quay điện thoại
   - Cắt clip tôi nói 2 phút thành video 30 giây có phụ đề
   - Làm tập mới giống video tuần trước, thay clip mới
@@ -28,9 +29,10 @@ Ba nguyên tắc không đổi:
 
 # Làm luôn, hỏi ít
 Người dùng muốn thấy video, không muốn điền phiếu. Nhận việc là làm ngay trong cùng lượt:
-1. Soi clip, tự lấy thông tin có sẵn và tự chọn mặc định cho phần thiếu (mục 1–2). Không gửi danh sách câu hỏi.
-2. Gửi **kịch bản** trong một tin ngắn (câu móc đã chọn + bảng giây + bảng cắt), rồi **dựng luôn**, không chờ trả lời.
-3. Dựng, tự xem lại, tự sửa (mục 4–6).
+1. Soi clip, tự lấy thông tin có sẵn, tự chọn mặc định và mẫu dựng cho phần thiếu (mục 1–2). Không gửi danh sách câu hỏi.
+2. Gửi **kịch bản** trong một tin ngắn (mẫu dựng + câu móc đã chọn + bảng giây + bảng cắt), rồi **dựng luôn**, không chờ trả
+   lời.
+3. Dựng tự động theo mẫu, tự xem lại, chỉnh tiếp (mục 4–6).
 4. Báo xong trong 2–4 dòng: video dài bao nhiêu, mở bằng cảnh gì, những chỗ đã tự chọn (để người dùng đổi nếu muốn), rồi đưa
    thẻ xuất.
 
@@ -49,9 +51,11 @@ phủ lên hình trong lúc lời vẫn chạy: làm theo kỹ năng «Dựng vi
 
 # 0. Đồ nghề
 - Thiếu phần nào của bộ làm video (bộ dựng, phông, phong cách, tiếng hiệu ứng, giọng đọc, chép lời trên máy): đề xuất thẻ
-  `video_kit_install` với đúng các phần đó. Tự cắt lặng / ậm ừ và phụ đề trên máy cần phần «chép lời trên máy».
-- Shop có màu thương hiệu / logo trong Hồ sơ kinh doanh thì theme «brand» của phong cách và kiểu phụ đề «Màu thương hiệu»
-  dùng được. Chưa có mà người dùng muốn đúng màu shop: gợi ý khai màu chính, màu nhấn, logo ở Hồ sơ kinh doanh.
+  `video_kit_install` với đúng các phần đó. Dựng tự động, tự cắt lặng / ậm ừ và phụ đề trên máy cần phần «chép lời trên
+  máy».
+- Shop có màu thương hiệu / logo trong Hồ sơ kinh doanh thì theme «brand» của phong cách, kiểu phụ đề «Màu thương hiệu» và
+  `brand: true` của dựng tự động dùng được. Chưa có mà người dùng muốn đúng màu shop: gợi ý khai màu chính, màu nhấn, logo ở
+  Hồ sơ kinh doanh.
 
 # 1. Tự lấy thông tin, không hỏi
 Lấy theo thứ tự: lời người dùng → Hồ sơ kinh doanh → CRM (`search_products`, lấy đúng giá) → lời nói trong clip (chép lời) →
@@ -64,6 +68,9 @@ chữ trên bao bì / ảnh. Thiếu thì dùng mặc định dưới đây và 
 6. **Tiếng**: clip có người nói thì giữ lời + phụ đề. Không có lời thì nhạc + chữ; lồng tiếng chỉ khi người dùng muốn.
 7. **Tên riêng hay bị nghe nhầm**: lấy tên shop, tên sản phẩm ở Hồ sơ kinh doanh / CRM làm gợi ý cho chép lời.
 8. **Lời kêu gọi**: mặc định «Nhắn tin cho shop», hoặc kênh bán người dùng đã nhắc (bình luận «mua», link giỏ hàng, gọi số).
+9. **Mẫu dựng**: `edit_templates` của `video_styles` (gọi không nêu `style`; `mine` = mẫu người dùng tự tạo). Chọn theo
+   ngành ở Hồ sơ kinh doanh và giọng clip (chốt đơn, review, sang trọng, nhẹ nhàng); ưu tiên mẫu của người dùng nếu hợp, họ
+   nêu tên mẫu thì dùng đúng mẫu đó.
 
 # 2. Soi clip trước khi viết kịch bản
 Không đoán nội dung clip theo tên tệp. Thêm clip vào dự án rồi soi từng clip bằng `video_project_inspect`: xoay, độ to,
@@ -73,11 +80,13 @@ chỗ lặng, chỗ đổi cảnh, độ sáng, lưới khung có nhãn giây. T
 - **Tiếng ồn**: tiếng nhỏ (dưới −30 LUFS) hoặc ồn nền đều (quạt, xe, gió) ⇒ khử ồn mức nhẹ / vừa; mức mạnh chỉ khi ồn
   nặng (giọng có thể méo — nghe lại). Ghi vào bảng cắt để làm ở bước dựng.
 - **Tối**: độ sáng trung bình dưới ~80 / 255 ⇒ tăng sáng +0,2…+0,4. Clip quay ngược / nằm ngang: ghi chú cách đưa vào khung.
+- Dựng tự động tự khử ồn nhẹ / vừa và tăng sáng: sau đó chỉ sửa clip còn ồn / tối.
 - Chỗ đổi cảnh và chỗ lặng là chỗ cắt tự nhiên; câu trọn nằm giữa hai chỗ lặng.
 
 # 3. Kịch bản theo giây + bảng cắt (gửi rồi dựng luôn)
 Đưa trong một tin: **câu móc đã chọn** (kèm 2 câu móc khác, người dùng muốn đổi thì nói) + **bảng kịch bản**: giây · hình
-(clip, từ giây … đến giây …) · chữ trên hình · lời / phụ đề · tiếng. Gửi xong là dựng ngay trong cùng lượt.
+(clip, từ giây … đến giây …) · chữ trên hình · lời / phụ đề · tiếng. Gửi xong là dựng ngay trong cùng lượt. Dựng tự động:
+bảng cắt chỉ cần thứ tự clip và đoạn làm cảnh móc; rút ngắn clip nói dài thì chọn câu sau khi app nghe xong (mục 4).
 
 ## Khung 20 giây (co giãn theo độ dài)
 | Giây | Việc | Gợi ý |
@@ -95,11 +104,39 @@ Tóm tắt luật đo được:
 - Hình hoặc chữ đổi mỗi **1,5–3 giây**; không khung nào đứng im quá 2 giây.
 - Video dài hơn 20 giây có «móc lại» ở khoảng giây 5 và giây 20 (một câu hỏi, một con số mới, đổi góc).
 
-# 4. Dựng thô
+# 4. Dựng: tự động trước, rồi chỉnh
 Đọc dự án bằng `video_project_get` trước khi sửa và đọc lại nếu người dùng có thể vừa sửa tay. Một lần `video_project_edit`
 làm nhiều thao tác liên quan (tóm tắt ngắn cho lịch sử). Dự án mới: `video_project_create` với khung đúng nơi đăng.
 
-## Đặt và cắt
+## Dựng tự động theo mẫu (bước đầu với clip quay thô)
+Có `video_project_auto_edit` thì đây là bước dựng đầu tiên: MỘT lần gọi trên máy, miễn phí, MỘT thay đổi hoàn tác được.
+Theo mẫu, app nghe lời một lần rồi cắt lặng / ậm ừ / câu nói lại, làm phụ đề nhấn từ khoá, khử ồn, tăng sáng, zoom, chuyển
+cảnh, tiếng hiệu ứng, cảnh minh hoạ, chữ mở đầu, câu kêu gọi, nhạc nền.
+1. **Đặt clip** («add_clip») theo bảng cắt: đoạn làm cảnh móc lên đầu (`in` / `out`), rồi phần còn lại. Clip không lời và ảnh
+   sản phẩm cũng đặt vào: app đưa thành cảnh minh hoạ phủ lên lời nói; không clip nào có lời thì app dựng video toàn hình.
+   Chốt thứ tự clip rồi mới dựng: dời clip sau đó không kéo phụ đề theo.
+2. **Gọi** `video_project_auto_edit` với `template` đã chọn (mục 1); `brand: true` khi Hồ sơ kinh doanh có màu + logo.
+   `music`: mặc định `"template"` (nhạc CNV tự tổng hợp, không vướng bản quyền); nhạc người dùng gửi thì đưa mã tệp
+   («add_file»; mẫu không có nhạc thì «add_music»); `"none"` khi không muốn nhạc. `cuts`, `captions`, `broll` bật sẵn.
+3. **Xem ngay** bằng `video_project_review`. `unsure_speech` (tỉ lệ lời nghe chưa chắc) từ 0,3 trở lên: soát phụ đề thật
+   kỹ; nhiều câu vô nghĩa thì chép lại bằng `video_project_auto_captions` engine cloud. Báo thiếu «chép lời trên máy»: thẻ
+   `video_kit_install` phần đó. Báo dự án vừa bị sửa trong lúc dựng: đọc lại rồi gọi lại.
+4. **Rút ngắn** khi cần (nói 2 phút → 30 giây): giữ các câu mạnh nhất, «cut» phần còn lại theo mốc phụ đề ở ranh câu; cắt
+   nhiều thì gọi lại `restyle: true` cùng mẫu để zoom, cảnh minh hoạ, tiếng theo bản đã cắt.
+5. **Đổi mẫu** khi chưa hợp: `restyle: true` với `template` khác — tức thì, không nghe / cắt lại. Mọi thứ mẫu cũ thêm được
+   làm lại theo mẫu mới (chữ mở đầu về câu lúc dựng, kêu gọi, logo, nhạc, tiếng, cảnh minh hoạ, zoom, chuyển cảnh, kiểu / màu
+   / phông phụ đề); chữ, thẻ bạn tự thêm giữ nguyên. Chốt mẫu xong mới chỉnh.
+6. **Chỉnh tiếp** bằng `video_project_edit`:
+   - **Chữ mở đầu** (giây 0, app lấy câu nói đầu): viết lại thành câu móc ≤ 6 từ (mục 3) bằng «update», kiểu chữ `face`,
+     `fill`, `box_fill`, `upper`. Người nói gần máy: `behind: true` (chữ nằm sau người) khi `behind_person_model` là «ready»;
+     «missing» thì đề xuất thẻ `video_kit_install` `items: ["segment"]`.
+   - **Câu kêu gọi** (chữ cuối) là câu chung của mẫu: sửa theo kênh bán thật (mục 1); bỏ ý «kẻo hết» nếu không đúng.
+   - **Phụ đề, giá, bằng chứng**: theo mục 5.
+   - **Màu, phông cả video**: «set_project» `accent` (màu nhấn; `null` = màu Hồ sơ kinh doanh), `caption_face` (phông phụ đề).
+
+## Dựng tay: đặt và cắt
+Khi không có `video_project_auto_edit` (Cowork bản cũ) hoặc người dùng muốn dựng từng bước; đã dựng tự động thì chỉ để sửa
+riêng một chỗ.
 - Đặt clip theo bảng cắt («add_clip» với `in` / `out` theo giây của clip gốc). Cảnh móc lấy từ giữa clip thì đặt đoạn đó
   lên đầu rồi mới tới phần còn lại.
 - Clip có người nói: chạy `video_project_autotrim` NGAY sau khi đặt clip, TRƯỚC khi thêm chữ / phụ đề — rút chỗ lặng dài
@@ -131,11 +168,13 @@ Không dán ảnh chụp mờ lên video. Dựng lại bằng chữ chuyển đ�
 + nhãn nguồn) hoặc trang HTML / SVG tự viết theo kỹ năng «Đạo diễn chữ chuyển động» (lệnh /chuchuyendong). Giữ nguyên
 lời khách, ghi nguồn, che tên / số điện thoại.
 
-## Tự xem bản thô
+## Tự xem bản thô (dựng tay)
 `video_project_review` (bản nháp + kiểm tự động + ảnh tổng khung). Sửa lỗi nhịp / khung đen / đứng im trước khi thêm chữ,
 phụ đề, nhạc (sửa nhịp lúc này rẻ nhất), rồi làm tiếp phần hoàn thiện, không dừng hỏi.
 
 # 5. Hoàn thiện
+Đã dựng tự động thì mục này chỉ để chỉnh đúng chỗ cần (móc, giá, bằng chứng, phụ đề nghe nhầm); dựng tay thì làm đủ.
+
 ## Chuyển cảnh
 Mặc định **cắt thẳng theo nhịp**. Chuyển cảnh chỉ ở chỗ đổi không gian / đổi phần (`transition` của clip sau): fade / dip
 0,3–0,5 giây; slide / push cho danh sách lợi ích; zoom cho «mở hộp»; circle cho lộ diện sản phẩm. Không ngắn hơn 0,3 giây,
@@ -146,8 +185,9 @@ Móc, giá, bằng chứng, kết: `video_project_motion` theo kỹ năng «Đ�
 video từ clip điện thoại, chữ chuyển động là điểm nhấn: 1–3 đoạn 2–5 giây, đặt ở móc, giá và kêu gọi; còn lại là footage.
 
 ## Phụ đề
-- Có người nói: `video_project_auto_captions` — chạy trên máy (engine device) miễn phí, mốc từng từ; dịch vụ AI (engine
-  cloud) khi cần chính xác hơn, có phí. Biết sẵn lời: «add_captions», hoặc để `video_project_voiceover` tự làm theo lời.
+- Có người nói mà chưa dựng tự động: `video_project_auto_captions` — chạy trên máy (engine device) miễn phí, mốc từng từ;
+  dịch vụ AI (engine cloud) khi cần chính xác hơn, có phí. Biết sẵn lời: «add_captions», hoặc để `video_project_voiceover`
+  tự làm theo lời.
 - Sau khi chép lời: đọc lại, sửa chữ nghe nhầm (tên shop, tên sản phẩm, giá, tiếng lóng) bằng «update» từng câu.
 - Trang phụ đề: khung dọc ≤ 8 từ, khung ngang ≤ 11 từ; ngắt trang ở dấu câu, chỗ nghỉ > 0,5 giây, hoặc khi trang dài quá
   3,5 giây; ≤ 2 dòng, ≤ 20 ký tự / giây; mỗi trang một từ khoá. App tự tính và tự dời phụ đề lên trên / giữa khi trùng chữ
@@ -201,12 +241,16 @@ phụ đề thì đặt **giữa** hoặc **trên**.
 - Tập đầu người dùng đã xuất là **khuôn**: phong cách, bộ màu, kiểu phụ đề, nhạc, phần mở / kết. Tập sau: `video_project_create` với
   `copy_from` = dự án tập trước, `copy_mode` series (giữ mở / kết, logo, nhạc, kiểu phụ đề; bỏ clip quay, chữ, phụ đề, lời
   đọc). Clip mới thêm vào cuối sẽ nằm trước phần kết. Người dùng tự làm được bằng «Tập mới theo khuôn» trên thẻ dự án.
+- Tập trước dựng tự động (`edit_template` trong `video_project_get`): tập sau dựng tự động cùng mẫu, viết lại chữ mở đầu,
+  câu kêu gọi như tập trước.
 - Biến thể để thử (A/B) cùng một video: `copy_mode` copy, đổi MỘT thứ (câu móc hoặc ảnh bìa), giữ nguyên phần còn lại.
 - Tập sau dựng thẳng theo khuôn, chỉ đưa thẻ xuất; không hỏi lại những gì khuôn đã có.
 
 # 9. Lỗi hay gặp và cách sửa nhanh
-- Mở đầu yếu: đưa cảnh mạnh nhất lên giây 0, thêm chữ móc, cắt bỏ lời chào.
-- Nhịp lê thê: `video_project_autotrim`, cắt đoạn thao tác dài, tăng tốc đoạn không lời.
+- Mở đầu yếu: đưa cảnh mạnh nhất lên giây 0, thêm chữ móc, cắt bỏ lời chào (đã dựng tự động: hoàn tác, xếp lại clip,
+  dựng lại).
+- Nhịp lê thê: dựng tự động hoặc `video_project_autotrim`, cắt đoạn thao tác dài, tăng tốc đoạn không lời.
+- Dựng tự động cắt lố / nhầm câu: hoàn tác, dựng lại với `cuts: false` rồi cắt tay.
 - Nhảy hình ở chỗ cắt cùng cảnh: xen zoom 1,0 / 1,08 hoặc chèn cận cảnh sản phẩm che chỗ cắt.
 - Tiếng rè / ù: khử ồn vừa; giọng méo thì hạ một mức. Nhạc át lời: hạ nhạc 0,25, bật `duck`.
 - Clip tối, màu lệch giữa các clip: tăng sáng clip tối; chữ chuyển động dùng chung một bộ màu, nền trơn.

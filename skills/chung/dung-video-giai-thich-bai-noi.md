@@ -60,7 +60,11 @@ Phụ đề sai là hỏng cả video, vì thẻ được dàn từ lời. Làm 
 - **Chọn cách chép lời** (`video_project_auto_captions`):
   - Hội trường, có loa vọng, khán giả ồn, hoặc bài dài trên 3 phút: dùng `engine: "cloud"` (tốn ít phí theo phút, nghe tốt
     hơn nhiều). Thẻ chép lời đã ghi phí, đưa thẻ là đủ.
-  - Thu gần micro, phòng yên, bài ngắn: dùng `"device"` (miễn phí, có mốc từng từ).
+  - Thu gần micro, phòng yên, bài ngắn: dùng `"device"` (miễn phí, có mốc từng từ). Có `video_project_auto_edit` thì thay
+    bằng MỘT lần dựng tự động mẫu «Podcast, phỏng vấn» (`template: "podcast-phong-van"`): chép lời trên máy, cắt lặng / ậm ừ /
+    câu nói lại, phụ đề «Bài nói», thanh tiến độ, không nhạc. Xong thì xoá («remove») chữ mở đầu ở giây 0 (thẻ `talk_hook`
+    thay nó); cả video một bảng màu: thẻ `theme: "brand"` và «set_project» `accent: null`. Hội trường, ồn: không dựng tự
+    động (chỉ nghe bằng máy, nghe sai thì cắt sai).
   - Đã chép bằng máy mà nhiều câu vô nghĩa: đề xuất chép lại bằng `"cloud"`. Không cố sửa từng chữ trên một bản nghe sai.
 - **Soát lời** (`video_project_get`, đọc hết phụ đề rồi sửa bằng `video_project_edit` → `update` từng dòng; mỗi lần đọc được
   200 câu, bài dài thì đọc tiếp bằng `captions_from` = giây của câu cuối vừa đọc):
@@ -124,8 +128,8 @@ Phụ đề sai là hỏng cả video, vì thẻ được dàn từ lời. Làm 
   video một ý lớn có móc riêng. Dùng `cut` theo mốc phụ đề, cắt ở chỗ hết câu, ghi rõ trong kịch bản đã bỏ đoạn nào.
 - Bài dài hơn 10 phút: tự chọn phần chính (ghi rõ trong kịch bản), phần còn lại làm video sau nếu người dùng muốn.
 - Muốn biết bài nói có những đoạn lặng nào, độ to ra sao: soi tệp gốc bằng `video_project_inspect`.
-- Bỏ lặng và ậm ừ bằng `video_project_autotrim` **trước** khi đặt thẻ. Cắt sau khi đặt thì thẻ phía sau tự dời theo, nhưng
-  nên xem lại.
+- Bỏ lặng và ậm ừ bằng `video_project_autotrim` **trước** khi đặt thẻ (đã dựng tự động ở mục 2 thì app đã cắt). Cắt sau khi
+  đặt thì thẻ phía sau tự dời theo, nhưng nên xem lại.
 
 # 6. Hoàn thiện
 - Thanh tiến độ: `video_project_edit` → «set_project», `progress: true` (video trên 60 giây, giúp người xem biết còn bao lâu).
