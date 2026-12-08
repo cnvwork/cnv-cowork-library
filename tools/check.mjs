@@ -1,10 +1,13 @@
 #!/usr/bin/env node
 // Kiểm mọi kịch bản, bộ kỹ năng, mẫu Thư viện văn phòng, nhật ký «Có gì mới» và bộ dựng video trước khi đóng gói: manifest, luật tên tệp (giống app), trần dung lượng, quét bí mật.
 //   node tools/check.mjs            (in lỗi, thoát mã 1 nếu có)
-import { imageMetadataProblems, listFiles, loadApiTemplates, loadChangelog, loadCommunity, loadConfig, loadOffices, loadScenario, loadSkills, loadVideoEngine, scanSecrets, scenarioIds } from './lib.mjs';
+import { denylistProblem, imageMetadataProblems, listFiles, loadApiTemplates, loadChangelog, loadCommunity, loadConfig, loadOffices, loadScenario, loadSkills, loadVideoEngine, scanSecrets, scenarioIds } from './lib.mjs';
 import { loadVideoKit } from './videokit.mjs';
 
 const config = loadConfig({ needKey: false });
+// Thiếu danh sách chặn: vẫn kiểm phần khác (báo ở đầu + cuối, không đổi mã thoát), còn `build` từ chối đóng gói.
+const denylist = denylistProblem();
+if (denylist) console.warn(`⚠ ${denylist}\n  \`npm run build\` (bước phát hành) sẽ từ chối chạy. Chép tệp của CNV từ máy cũ, không tự viết.`);
 let failed = false;
 for (const id of scenarioIds()) {
   const { dir, manifest, problems } = loadScenario(id, config);
@@ -76,4 +79,5 @@ if (kit.problems.length) {
   const fonts = kit.fonts.manifest.families.reduce((sum, family) => sum + family.files.length, 0);
   console.log(`✔ video: ${kit.fonts.manifest.families.length} họ phông (${fonts} tệp), ${kit.styles.length} phong cách, ${kit.sfx.manifest.sounds.length} tiếng hiệu ứng, model chép lời ${kit.kit.asr?.version ?? '—'}`);
 }
+if (denylist) console.warn('⚠ Lượt kiểm này chạy KHÔNG có danh sách chặn (xem dòng đầu): chưa đủ để phát hành.');
 process.exit(failed ? 1 : 0);

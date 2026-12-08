@@ -120,23 +120,38 @@ const IPV4 = /\b(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d
  * Dòng bắt đầu bằng `!` là CỤM ĐƯỢC PHÉP (vd tên một hãng có mẫu kết nối mà một chữ của nó trùng chuỗi riêng): chữ cấm nằm
  * TRONG đúng cụm đó thì không báo, chữ cấm đứng ở chỗ khác trên cùng dòng vẫn báo. Cụm được phép cũng nằm ngoài repo (cụm trong
  * repo sẽ tự lộ chữ cấm), khác `skills_scan_allow_words` (gỡ hẳn một chữ khỏi danh sách cấm cho cả nhóm tệp).
+ *
+ * Thiếu / trống / không đọc được tệp này thì quét chỉ còn mẫu chung mà vẫn báo «sạch»: `check` báo rõ (`denylistProblem`),
+ * `build` (bước phát hành) từ chối chạy. Không tự viết danh sách: chép tệp của CNV từ máy cũ.
  */
+export function denylistFile() {
+  return process.env.CNV_LIBRARY_DENYLIST || path.join(os.homedir(), '.config', 'cnv-cowork-library', 'denylist.txt');
+}
+
 function denylist() {
-  const file = process.env.CNV_LIBRARY_DENYLIST ?? path.join(os.homedir(), '.config', 'cnv-cowork-library', 'denylist.txt');
-  let lines = [];
+  const file = denylistFile();
+  let raw;
   try {
-    lines = fs
-      .readFileSync(file, 'utf8')
-      .split(/\r?\n/)
-      .map((line) => line.trim())
-      .filter((line) => line && !line.startsWith('#'));
-  } catch {
-    lines = [];
+    raw = fs.readFileSync(file, 'utf8');
+  } catch (err) {
+    return { file, state: err?.code === 'ENOENT' ? 'missing' : 'unreadable', words: [], phrases: [] };
   }
-  return {
-    words: lines.filter((line) => !line.startsWith('!')),
-    phrases: lines.filter((line) => line.startsWith('!')).map((line) => line.slice(1).trim()).filter(Boolean),
-  };
+  const lines = raw
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line && !line.startsWith('#'));
+  const words = lines.filter((line) => !line.startsWith('!'));
+  const phrases = lines.filter((line) => line.startsWith('!')).map((line) => line.slice(1).trim()).filter(Boolean);
+  return { file, state: words.length ? 'ok' : 'empty', words, phrases };
+}
+
+/** Câu báo khi danh sách chặn chưa dùng được, null khi dùng được. Không in chuỗi nào trong danh sách. */
+export function denylistProblem() {
+  const { file, state } = denylist();
+  if (state === 'ok') return null;
+  const what = { missing: 'thiếu', empty: 'trống (không có chuỗi nào)', unreadable: 'không đọc được' }[state];
+  const shown = file.startsWith(os.homedir()) ? `~${file.slice(os.homedir().length)}` : file;
+  return `Danh sách chặn ${what}: ${shown}. Quét bí mật chỉ còn mẫu chung (khoá, token, IP), KHÔNG dò chuỗi riêng của CNV.`;
 }
 
 /** Bỏ các cụm được phép khỏi dòng trước khi dò chữ cấm (cụm dài trước, để cụm chứa cụm ngắn hơn vẫn bỏ trọn). */
@@ -251,6 +266,7 @@ export function loadScenario(id, config) {
     const head = /^---\n([\s\S]*?)\n---\n/.exec(skill)?.[1] ?? '';
     if (!/^name: [a-z0-9]+(-[a-z0-9]+)*$/m.test(head) || !/^description: .+$/m.test(head)) problems.push(`${manifest.skill}: thiếu phần đầu --- name / description ---`);
     if (skill.length > 30_000) problems.push(`${manifest.skill}: dài quá 30.000 ký tự`);
+    problems.push(...instructionsProblems(skill, manifest.skill));
   }
   return { dir, manifest, problems };
 }
@@ -270,6 +286,25 @@ export const SKILL_PACK_FORMAT = 'cnv-cowork-skills';
 export const SKILL_GROUPS = ['chung', 'bat-dong-san', 'bao-hiem', 'o-to', 'ban-le', 'spa-lam-dep', 'giao-duc', 'fnb', 'du-lich', 'noi-that', 'tai-chinh', 'phan-phoi', 'y-te', 'cong-nghe'];
 const SKILL_MAX_CHARS = 30_000;
 const SKILL_MAX_COUNT = 500;
+/**
+ * Trần phần hướng dẫn của app (src/shared/skills.ts `SKILL_INSTRUCTIONS_MAX`): vượt thì app BỎ cả kỹ năng (kỹ năng có sẵn:
+ * `skills.builtin_invalid`, lệnh của nó mất theo) dù cả tệp còn dưới 30.000 ký tự. Áp mọi SKILL.md app nhập: kỹ năng có sẵn,
+ * kỹ năng của kịch bản, kỹ năng cộng đồng / plugin.
+ */
+export const SKILL_INSTRUCTIONS_MAX = 20_000;
+
+/** Phần hướng dẫn sau phần đầu --- … --- tách đúng như app (`parseSkillFile`, src/main/services/skills/frontmatter.ts). */
+export function skillInstructions(content) {
+  const lines = content.replace(/^﻿/, '').replace(/\r\n?/g, '\n').split('\n');
+  const end = lines[0]?.trim() === '---' ? lines.findIndex((line, index) => index > 0 && (line.trim() === '---' || line.trim() === '...')) : -1;
+  return (end === -1 ? lines : lines.slice(end + 1)).join('\n').trim();
+}
+
+function instructionsProblems(content, where) {
+  const length = skillInstructions(content).length;
+  if (length <= SKILL_INSTRUCTIONS_MAX) return [];
+  return [`${where}: phần hướng dẫn ${length.toLocaleString('vi-VN')} ký tự, quá trần ${SKILL_INSTRUCTIONS_MAX.toLocaleString('vi-VN')} của app (app bỏ cả kỹ năng)`];
+}
 
 function headerValue(head, key) {
   return new RegExp(`^${key}:[ \\t]*(.*)$`, 'm').exec(head)?.[1].trim() ?? '';
@@ -312,6 +347,7 @@ export function loadSkills(config = {}) {
       if (!headerValue(head, 'description')) problems.push(`skills/${rel}: thiếu "description"`);
       if ((group === 'chung' ? '' : group) !== industry) problems.push(`skills/${rel}: thư mục «${group}» không khớp "industry" (${industry || 'trống'})`);
       if (content.length > SKILL_MAX_CHARS) problems.push(`skills/${rel}: dài quá ${SKILL_MAX_CHARS.toLocaleString('vi-VN')} ký tự`);
+      problems.push(...instructionsProblems(content, `skills/${rel}`));
       if (names.has(name)) problems.push(`skills/${rel}: trùng tên với ${names.get(name)}`);
       names.set(name, rel);
       if (command) {
@@ -742,7 +778,8 @@ function commonProblems(meta, where) {
   return problems;
 }
 
-/** Kiểm một SKILL.md theo luật app nhập kỹ năng (phần đầu name / description, lệnh đúng khuôn, ≤ 30.000 ký tự). */
+/** Kiểm một SKILL.md theo luật app nhập kỹ năng (phần đầu name / description, lệnh đúng khuôn, ≤ 30.000 ký tự cả tệp, phần
+ * hướng dẫn ≤ `SKILL_INSTRUCTIONS_MAX`). */
 function skillFileProblems(content, where) {
   const problems = [];
   const head = /^---\n([\s\S]*?)\n---\n/.exec(content)?.[1];
@@ -753,6 +790,7 @@ function skillFileProblems(content, where) {
   if (!headerValue(head, 'description')) problems.push(`${where}: thiếu "description"`);
   if (command && !/^\/[a-z0-9_]{2,32}$/.test(command)) problems.push(`${where}: lệnh ${command} sai khuôn (app chỉ nhận /a-z, 0-9, _; 2–32 ký tự)`);
   if (content.length > MARKET.skillChars) problems.push(`${where}: dài quá ${MARKET.skillChars.toLocaleString('vi-VN')} ký tự`);
+  problems.push(...instructionsProblems(content, where));
   return { problems, name, command };
 }
 

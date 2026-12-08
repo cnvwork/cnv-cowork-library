@@ -46,6 +46,8 @@ App giải nén theo luật của Thư mục làm việc, sai một tệp là t�
   (danh sách chuỗi riêng của CNV, nằm NGOÀI repo). Dòng bắt đầu bằng `!` trong tệp đó là CỤM được phép: chữ cấm nằm trong
   đúng cụm thì qua, đứng chỗ khác vẫn báo (vd tên một hãng có mẫu kết nối mà một chữ của nó trùng chuỗi riêng). Đừng dùng
   `skills_scan_allow_words` cho việc này: nó gỡ hẳn chữ khỏi danh sách cấm cho cả nhóm tệp. Không ghi cụm được phép vào repo.
+  Tệp thiếu / trống / không đọc được (vd máy mới): `check` báo ⚠ ở dòng đầu và cuối, vẫn kiểm phần khác; `build` từ chối
+  đóng gói. Chép tệp của CNV từ máy cũ (hoặc trỏ `CNV_LIBRARY_DENYLIST` tới nó), không tự viết lại.
 - Thư viện bên thứ ba: chép vào kịch bản kèm thông báo bản quyền, ghi trong README + `license` của manifest.
 - Trợ lý Cowork không chạy lệnh / tệp chạy: kỹ năng chỉ dặn trợ lý đọc, đề xuất sửa từng tệp (người dùng duyệt),
   và chỉ người dùng lệnh để họ tự chạy.
@@ -81,7 +83,9 @@ Luật (app kiểm lại đủ, sai thì bỏ mẫu đó):
 danh mục, app đang chạy tự tải khi sha256 đổi, không cần bản app mới. Luật (app kiểm lại đủ, sai thì bỏ kỹ năng đó):
 
 - Tên tệp = `name` trong phần đầu (chữ thường không dấu, gạch nối); thư mục = `industry` (`chung` thì không có `industry`).
-- Không trùng `name` / `command`; tối đa 30.000 ký tự; chỉ là chữ (không mã chạy, không link tải thêm).
+- Không trùng `name` / `command`; tối đa 30.000 ký tự cả tệp và 20.000 ký tự phần hướng dẫn (sau phần đầu; trần
+  `SKILL_INSTRUCTIONS_MAX` của app, vượt thì app bỏ cả kỹ năng, lệnh của nó mất theo); chỉ là chữ (không mã chạy, không
+  link tải thêm).
 - Công cụ trợ lý nhắc trong hướng dẫn (`search_contacts`…) phải có thật trong app: app kiểm bản chụp của nó bằng test.
 - Bộ cài Cowork mang một bản chụp để máy chưa tải được gì vẫn có kỹ năng: ở repo `cnv-cowork` chạy `npm run skills:sync`
   khi muốn bản cài mới mang luôn bộ mới.

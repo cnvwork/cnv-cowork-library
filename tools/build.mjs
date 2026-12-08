@@ -9,8 +9,16 @@
 // Không bao giờ commit khoá bí mật.
 import fs from 'node:fs';
 import path from 'node:path';
-import { DIST, LIMITS, buildCommunityPack, buildOfficePack, buildSkillPack, buildZip, imageMetadataProblems, listFiles, loadApiTemplates, loadChangelog, loadCommunity, loadConfig, loadOffices, loadScenario, loadSkills, loadVideoEngine, openCatalog, scanSecrets, scenarioIds, sha256, signCatalog, signingKey } from './lib.mjs';
+import { DIST, LIMITS, buildCommunityPack, buildOfficePack, buildSkillPack, buildZip, denylistProblem, imageMetadataProblems, listFiles, loadApiTemplates, loadChangelog, loadCommunity, loadConfig, loadOffices, loadScenario, loadSkills, loadVideoEngine, openCatalog, scanSecrets, scenarioIds, sha256, signCatalog, signingKey } from './lib.mjs';
 import { buildVideoKit, loadVideoKit } from './videokit.mjs';
+
+// Repo công khai: thiếu danh sách chặn thì quét bí mật bỏ sót chuỗi riêng của CNV mà vẫn báo sạch, nên KHÔNG đóng gói / ký
+// (dừng trước khi xoá dist/ hay đọc khoá ký). Không tự viết danh sách: chép tệp của CNV từ máy cũ rồi chạy lại.
+const denylist = denylistProblem();
+if (denylist) {
+  console.error(`✖ ${denylist}\n  Không đóng gói, không ký danh mục khi chưa có danh sách chặn. Chép tệp của CNV từ máy cũ (không tự viết) rồi chạy lại.`);
+  process.exit(1);
+}
 
 function arg(name) {
   const index = process.argv.indexOf(`--${name}`);
